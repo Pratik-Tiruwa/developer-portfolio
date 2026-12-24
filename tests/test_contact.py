@@ -49,9 +49,15 @@ def test_health_and_home(test_env: tuple[TestClient, sessionmaker[Session]]) -> 
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
     
-    home = client.get("/") 
-    assert home.status_code == 200 
-    assert "text/html" in home.headers["content-type"] 
+    home = client.get("/")
+    assert home.status_code == 200
+    assert "text/html" in home.headers["content-type"]
+    assert "Pratik Tiruwa" in home.text
+    assert "RideNest" in home.text
+    assert "MadeOverInfluence" in home.text
+    assert 'id="contact-form"' in home.text
+    assert client.get("/static/css/styles.css").status_code == 200
+    assert client.get("/static/js/app.js").status_code == 200
     
     
 def test_create_contact_message_email_sent_true(
