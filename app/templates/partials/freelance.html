@@ -1,0 +1,131 @@
+<!-- Freelancing section: architectural dark case spotlight + interactive responsive device preview + live 4-step timeline -->
+<section class="freelance-section" id="freelancing" aria-labelledby="freelance-heading">
+    <div class="container">
+        <div class="section-header reveal">
+            <div>
+                <span class="section-kicker mono">Freelancing</span>
+                <h2 class="section-heading" id="freelance-heading">Client & freelance work</h2>
+            </div>
+            <p class="section-sub">{{ portfolio.freelance.intro }}</p>
+        </div>
+
+        <div class="freelance-feature reveal">
+            <!-- Left: High-contrast dark studio spotlight for MadeOverInfluence -->
+            <div class="ff-showcase">
+                <canvas class="ff-three-canvas" id="freelance-three-canvas" aria-hidden="true"></canvas>
+
+                <div class="ff-showcase-inner">
+                    <div class="ff-meta-bar mono">
+                        <span class="ff-badge">
+                            <i class="orange-dot" aria-hidden="true"></i>
+                            Client project
+                        </span>
+                        <span class="ff-case-id">Case 02</span>
+                    </div>
+
+                    <div class="ff-heading-block">
+                        <h3 class="ff-title">{{ portfolio.freelance.featured_project }}</h3>
+                        <p class="ff-body">{{ portfolio.freelance.featured_note }}</p>
+                    </div>
+
+                    <!-- Interactive responsive layout preview showing Desktop / Tablet / Mobile adaptation -->
+                    <div class="device-preview" aria-label="Interactive responsive layout preview">
+                        <div class="device-toolbar">
+                            <span class="mono device-url">madeoverinfluence</span>
+                            <div class="device-switcher" role="group" aria-label="Viewport size">
+                                <button class="dev-btn is-active" type="button" data-device="desktop" aria-pressed="true">Desktop</button>
+                                <button class="dev-btn" type="button" data-device="tablet" aria-pressed="false">Tablet</button>
+                                <button class="dev-btn" type="button" data-device="mobile" aria-pressed="false">Mobile</button>
+                            </div>
+                        </div>
+
+                        <div class="device-stage">
+                            <div class="device-frame" id="moi-device-frame" data-view="desktop">
+                                <div class="df-bar" aria-hidden="true">
+                                    <span></span><span></span><span></span>
+                                </div>
+                                <div class="df-canvas" aria-hidden="true">
+                                    <div class="df-hero-block">
+                                        <span class="df-tag"></span>
+                                        <span class="df-line df-line-lg"></span>
+                                        <span class="df-line df-line-sm"></span>
+                                    </div>
+                                    <div class="df-grid">
+                                        <span class="df-tile df-tile-accent"></span>
+                                        <span class="df-tile"></span>
+                                        <span class="df-tile"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ff-actions">
+                        <button class="btn-orange ff-cta" type="button" data-project-open="madeoverinfluence">
+                            <span>Open project details</span>
+                            <span aria-hidden="true">↗</span>
+                        </button>
+                        <button class="ff-link" type="button" data-inquiry="Freelance project inquiry">
+                            <span>Start a freelance inquiry</span>
+                            <span aria-hidden="true">→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Interactive 4-step delivery timeline with animated terracotta progress spine -->
+            <div class="workflow-panel" id="workflow-panel" aria-label="Typical freelance workflow">
+                <div class="wp-head mono">
+                    <span>How a project runs</span>
+                    <span class="tabular" id="wp-readout">Step 01 / 04</span>
+                </div>
+
+                <div class="wp-timeline" style="--wp-progress: 0%;">
+                    <div class="wp-spine" aria-hidden="true">
+                        <div class="wp-spine-fill" id="wp-spine-fill"></div>
+                    </div>
+
+                    <ol class="wp-steps">
+                        {% for item in portfolio.freelance.workflow %}
+                        <li class="wp-step{% if loop.first %} is-active{% endif %}">
+                            <button
+                                class="wp-step-btn"
+                                type="button"
+                                data-wp-step="{{ loop.index0 }}"
+                                aria-pressed="{{ 'true' if loop.first else 'false' }}"
+                            >
+                                <span class="wp-node" aria-hidden="true"></span>
+                                <span class="wp-num mono tabular">{{ item.step }}</span>
+                                <span class="wp-content">
+                                    <span class="wp-label">{{ item.label }}</span>
+                                    <span class="wp-detail">{{ item.detail }}</span>
+                                </span>
+                            </button>
+                        </li>
+                        {% endfor %}
+                    </ol>
+                </div>
+
+                <div class="wp-foot mono">
+                    <span class="muted">Hover or click any step</span>
+                    <span class="wp-deliverable-tag">End-to-end delivery</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Editorial hairline service rows -->
+        <div class="service-rows">
+            {% for service in portfolio.freelance.services %}
+            <div class="service-row reveal" style="--stagger-i: {{ loop.index0 }}">
+                <span class="sr-idx mono tabular">{{ service.index }}</span>
+                <h3 class="sr-title">{{ service.title }}</h3>
+                <p class="sr-body">{{ service.body }}</p>
+                <button class="sr-action" type="button" data-inquiry="{{ service.inquiry_subject }}">
+                    <span>Inquire</span>
+                    <span class="sr-arrow" aria-hidden="true">→</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>

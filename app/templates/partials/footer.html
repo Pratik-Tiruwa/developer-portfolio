@@ -1,0 +1,17 @@
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <div class="footer-left">
+            <span class="footer-brand">{{ portfolio.profile.name }}</span>
+            <span class="mono muted tabular">© {{ current_year }} · {{ portfolio.profile.city }}</span>
+        </div>
+
+        <div class="footer-hint mono muted">
+            Press <kbd>t</kbd> text · <kbd>d</kbd> dark · <kbd>m</kbd> mono
+        </div>
+
+        <div class="footer-right">
+            <a href="{{ portfolio.profile.github_url }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <button class="top-btn" id="back-to-top" type="button">Top ↑</button>
+        </div>
+    </div>
+</footer>

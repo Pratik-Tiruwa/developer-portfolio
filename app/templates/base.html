@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{{ portfolio.profile.name }} — {{ portfolio.profile.intro }}">
+    <title>{{ portfolio.profile.name }} — {{ portfolio.profile.role }}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='favicon.svg') }}">
+
+    <!-- Open Graph / Twitter share metadata -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ portfolio.profile.name }} — {{ portfolio.profile.role }}">
+    <meta property="og:description" content="{{ portfolio.profile.intro }}">
+    <meta property="og:image" content="{{ request.base_url }}static/{{ portfolio.profile.og_image }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ portfolio.profile.name }} — {{ portfolio.profile.role }}">
+    <meta name="twitter:description" content="{{ portfolio.profile.intro }}">
+    <meta name="twitter:image" content="{{ request.base_url }}static/{{ portfolio.profile.og_image }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Restore Harry Atkins display modes before paint -->
+    <script>
+        (function () {
+            try {
+                var r = document.documentElement;
+                if (localStorage.getItem("pt-dark") === "1") r.classList.add("is-dark");
+                if (localStorage.getItem("pt-mono") === "1") r.classList.add("is-mono");
+                if (localStorage.getItem("pt-text") === "1") r.classList.add("is-text");
+            } catch (e) {}
+        })();
+    </script>
+
+    <link rel="stylesheet" href="{{ url_for('static', path='css/styles.css') }}?v=6">
+</head>
+<body>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    {% include "partials/navbar.html" %}
+
+    <main id="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% include "partials/footer.html" %}
+    {% include "partials/project_modal.html" %}
+
+    <!-- Floating preview thumbnail for Text mode table hover -->
+    <div class="table-hover-preview" id="table-hover-preview" aria-hidden="true">
+        <img id="table-hover-img" src="" alt="">
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js" defer></script>
+    <script src="{{ url_for('static', path='js/app.js') }}?v=6" defer></script>
+</body>
+</html>

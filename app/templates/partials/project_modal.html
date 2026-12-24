@@ -1,0 +1,34 @@
+<!-- Interactive project detail modal with Prev/Next navigation and keyboard focus trap -->
+<div class="modal-backdrop" id="project-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <button class="modal-close" id="modal-close" type="button" aria-label="Close project details">✕</button>
+
+        <div class="modal-grid">
+            <div class="modal-media">
+                <img id="modal-img" src="" alt="">
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-meta mono">
+                    <span id="modal-index">01</span>
+                    <span>·</span>
+                    <span id="modal-label">Project</span>
+                </div>
+                <h2 class="modal-title" id="modal-title">Project title</h2>
+                <p class="modal-summary" id="modal-summary"></p>
+
+                <ul class="modal-details" id="modal-details"></ul>
+
+                <div class="modal-stack" id="modal-stack"></div>
+
+                <div class="modal-links" id="modal-links"></div>
+
+                <div class="modal-pager">
+                    <button class="pager-btn" id="modal-prev" type="button" aria-label="Previous project">← Prev</button>
+                    <span class="mono muted tabular" id="modal-counter">1 / {{ portfolio.projects|length }}</span>
+                    <button class="pager-btn" id="modal-next" type="button" aria-label="Next project">Next →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

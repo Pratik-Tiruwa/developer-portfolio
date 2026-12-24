@@ -1,0 +1,73 @@
+<!-- Harry Atkins-inspired matted project gallery with Text/Dark/Monochrome toggles + Modal details -->
+<section class="projects-section" id="projects" aria-labelledby="projects-heading">
+    <div class="container">
+        <div class="projects-bar reveal">
+            <div class="pb-left">
+                <h2 class="section-heading" id="projects-heading">Projects</h2>
+                <span class="micro-meta mono tabular">{{ portfolio.projects|length }} works</span>
+            </div>
+
+            <div class="pb-right">
+                <p class="projects-caption">Selected full-stack &amp; freelance work</p>
+
+                <button class="ha-mode-btn mono" id="toggle-text" type="button" aria-pressed="false" title="Toggle Text mode (T)">
+                    <span>Text mode</span>
+                    <span class="ha-state">( <span data-state>N</span> )</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="text-table-head mono" aria-hidden="true">
+            <span>Project</span>
+            <span>Category</span>
+            <span>Stack</span>
+            <span class="align-right">No</span>
+        </div>
+
+        <div class="gallery-grid" id="gallery-grid">
+            {% for project in portfolio.projects %}
+            <article
+                class="ha-card reveal"
+                style="--stagger-i: {{ loop.index0 }}"
+                data-project-open="{{ project.slug }}"
+                data-preview-img="{{ url_for('static', path=project.image) }}"
+                tabindex="0"
+                role="button"
+                aria-label="Open details for {{ project.title }}"
+            >
+                <div class="ha-card-head">
+                    <div class="ha-card-title-group">
+                        <h3 class="ha-card-title">{{ project.title }}</h3>
+                        <span class="ha-card-sub">
+                            {% if project.is_freelance %}<i class="orange-dot" aria-hidden="true"></i>{% endif %}
+                            {{ project.label }}
+                        </span>
+                    </div>
+                    <span class="ha-card-stack mono">{{ project.stack[:3] | join(", ") }}</span>
+                    <span class="ha-card-num mono tabular">{{ project.index }}</span>
+                    <span class="ha-card-arrow" aria-hidden="true">→</span>
+                </div>
+
+                <div class="ha-card-mat">
+                    <div class="ha-preview-frame" data-tilt>
+                        <img
+                            class="ha-preview-img"
+                            src="{{ url_for('static', path=project.image) }}"
+                            alt="{{ project.image_alt }}"
+                            loading="lazy"
+                        >
+                        <div class="tilt-glare" aria-hidden="true"></div>
+                        <span class="ha-hover-cta mono">Inspect project ↗</span>
+                    </div>
+                </div>
+
+                <p class="ha-card-summary">{{ project.summary }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script type="application/json" id="projects-data">
+        {{ portfolio.projects | tojson }}
+    </script>
+</section>

@@ -1,0 +1,92 @@
+<section class="contact-section" id="contact" aria-labelledby="contact-heading">
+    <div class="container contact-grid">
+        <div class="contact-info reveal">
+            <span class="section-kicker mono">Contact</span>
+            <h2 class="section-heading" id="contact-heading">Get in touch</h2>
+            <p class="contact-desc">
+                Available for freelance websites, backend APIs, and full-stack developer roles.
+                Messages are validated and saved directly via FastAPI.
+            </p>
+
+            <dl class="info-list">
+                <div>
+                    <dt class="mono">Location</dt>
+                    <dd>{{ portfolio.profile.city }}, India</dd>
+                </div>
+                <div>
+                    <dt class="mono">GitHub</dt>
+                    <dd><a class="inline-link" href="{{ portfolio.profile.github_url }}" target="_blank" rel="noopener noreferrer">Pratik-Tiruwa ↗</a></dd>
+                </div>
+                <div>
+                    <dt class="mono">Endpoint</dt>
+                    <dd class="mono">POST /api/contact</dd>
+                </div>
+            </dl>
+
+            <div class="health-mini">
+                <div class="hm-top mono">
+                    <span>Backend health</span>
+                    <button class="ping-btn" id="ping-health-btn" type="button">Ping ↻</button>
+                </div>
+                <div class="hm-row mono">
+                    <span id="hm-status">GET /health</span>
+                    <span class="tabular" id="hm-latency">— ms</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="contact-form-col reveal">
+            <form class="contact-form" id="contact-form" novalidate>
+                <div class="form-row-2">
+                    <div class="field">
+                        <label for="contact-name">Name</label>
+                        <input id="contact-name" name="name" type="text" autocomplete="name" placeholder="Your name" minlength="2" maxlength="100" required>
+                        <span class="field-error" id="error-name" role="alert"></span>
+                    </div>
+                    <div class="field">
+                        <label for="contact-email">Email</label>
+                        <input id="contact-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="255" required>
+                        <span class="field-error" id="error-email" role="alert"></span>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="contact-subject">Subject</label>
+                    <input id="contact-subject" name="subject" type="text" placeholder="Freelance project, API work, or role" minlength="3" maxlength="150" required>
+                    <span class="field-error" id="error-subject" role="alert"></span>
+                </div>
+
+                <div class="field">
+                    <div class="field-head">
+                        <label for="contact-message">Message</label>
+                        <span class="mono muted tabular" id="message-count">0 / 5000</span>
+                    </div>
+                    <textarea id="contact-message" name="message" rows="4" placeholder="Project details, timeline, or role" minlength="10" maxlength="5000" required></textarea>
+                    <span class="field-error" id="error-message" role="alert"></span>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn-orange magnetic submit-btn" id="contact-submit" type="submit" data-magnetic>
+                        <span class="spinner" aria-hidden="true"></span>
+                        <span class="btn-label">Send message</span>
+                        <span class="btn-arrow" aria-hidden="true">→</span>
+                    </button>
+                    <span class="mono muted">SQLAlchemy · Resend</span>
+                </div>
+
+                <div class="form-feedback" id="form-feedback" role="status" aria-live="polite" hidden></div>
+            </form>
+
+            <div class="receipt">
+                <div class="receipt-head mono">
+                    <span>POST /api/contact</span>
+                    <span id="receipt-status">ready</span>
+                </div>
+                <pre class="receipt-body mono" id="receipt-body">{
+  "validation": "Pydantic v2",
+  "database": "SQLite / SQLAlchemy"
+}</pre>
+            </div>
+        </div>
+    </div>
+</section>

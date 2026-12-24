@@ -1,0 +1,57 @@
+<section class="skills-section" id="skills" aria-labelledby="skills-heading">
+    <div class="container">
+        <div class="section-header reveal">
+            <div>
+                <span class="section-kicker mono">Stack</span>
+                <h2 class="section-heading" id="skills-heading">Skills & technologies</h2>
+            </div>
+            <p class="section-sub">{{ portfolio.profile.bio }}</p>
+        </div>
+
+        <div class="skills-layout">
+            <!-- Hairline editorial index (replaces uniform AI-style card boxes) -->
+            <div class="skills-index reveal" role="tablist" aria-label="Skill categories">
+                <button class="skill-row-reset mono" type="button" id="skills-show-all" aria-pressed="true">
+                    <span>All clusters</span>
+                    <span class="tabular" id="skills-total-count"></span>
+                </button>
+
+                {% for cap in portfolio.capabilities %}
+                <button
+                    class="skill-row"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-skill-cat="{{ loop.index0 }}"
+                >
+                    <span class="sk-idx mono">{{ cap.index }}</span>
+                    <span class="sk-body">
+                        <span class="sk-head">
+                            <span class="sk-title">{{ cap.title }}</span>
+                            <span class="sk-count mono tabular">{{ cap.technologies | length }}</span>
+                        </span>
+                        <span class="sk-summary">{{ cap.summary }}</span>
+                        <span class="sk-list mono">{{ cap.technologies | join(" · ") }}</span>
+                    </span>
+                </button>
+                {% endfor %}
+            </div>
+
+            <!-- Interactive Three.js 3D Tech Constellation -->
+            <div class="skills-stage reveal" id="skills-stage">
+                <canvas
+                    class="skills-three-canvas"
+                    id="skills-three-canvas"
+                    aria-label="Interactive 3D constellation of technologies"
+                    role="img"
+                ></canvas>
+                <div class="skills-stage-meta mono">
+                    <span id="skills-active-label">All 5 clusters · Drag to rotate</span>
+                    <span class="muted">Hover row to focus</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="application/json" id="skills-data">{{ portfolio.capabilities | tojson }}</script>
+</section>

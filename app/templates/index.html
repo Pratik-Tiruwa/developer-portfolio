@@ -1,15 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ app_name }}</title>
-</head>
-<body>
-    <main>
-        <h1>{{ app_name }}</h1>
-        <p>FastAPI + Jinja2 setup is working!</p>
-        <p><a href="/docs">Open Swagger API Docs (/docs)</a></p>
-    </main>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block content %}
+    {% include "partials/hero.html" %}
+    {% include "partials/projects.html" %}
+    {% include "partials/freelance.html" %}
+    {% include "partials/skills.html" %}
+    {% include "partials/contact.html" %}
+{% endblock %}
