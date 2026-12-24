@@ -100,7 +100,7 @@ PORTFOLIO: dict[str, Any] = {
             "filter_key": "fullstack",
             "is_freelance": False,
             "image": "images/project-ridenest.webp",
-            "image_alt": "Matte-black sedan driving on a curved city road at twilight representing RideNest",
+            "image_alt": "RideNest live ride tracking interface showing a Mumbai route map, ETA, fare breakdown, and drop OTP",
             "summary": (
                 "A full-stack vehicle booking platform with real-time ride tracking, "
                 "user authentication, and payment integration."
@@ -111,8 +111,8 @@ PORTFOLIO: dict[str, Any] = {
                 "MongoDB database storing bookings, vehicles, and ride status",
             ],
             "stack": ["Next.js", "MongoDB", "Socket.io", "Authentication", "Payments"],
-            "github_url": "",
-            "live_url": "",
+            "github_url": "https://github.com/Pratik-Tiruwa/RideNest",
+            "live_url": "https://ride-nest-one.vercel.app",
             "inquiry_subject": "Inquiry: RideNest demo",
         },
         {
@@ -123,7 +123,7 @@ PORTFOLIO: dict[str, Any] = {
             "filter_key": "freelance",
             "is_freelance": True,
             "image": "images/project-moi.webp",
-            "image_alt": "Minimalist studio still-life with travertine plinths and hardcover book representing MadeOverInfluence",
+            "image_alt": "MadeOverInfluence website hero section displaying brand navigation, creator-first agency headline, and partnership call-to-action buttons",
             "summary": (
                 "A freelancing project delivered for a client. Built to present their brand "
                 "clearly with a responsive layout across desktop, tablet, and mobile."
