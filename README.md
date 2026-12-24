@@ -1,8 +1,8 @@
 # Developer Portfolio
 
-FastAPI-based developer portfolio web application and backend foundation using Jinja2 templates, SQLAlchemy 2.0, and Pydantic v2.
+FastAPI-based developer portfolio web application and contact API backend built with Jinja2 templates, SQLAlchemy 2.0, Pydantic v2, and Resend.
 
-> **Current status:** Project scaffold, typed configuration, SQLAlchemy database layer, `ContactMessage` ORM model, and Pydantic validation schemas are implemented. Contact API persistence, email delivery integration, frontend styling, and automated tests are planned for upcoming branches.
+> **Current status:** Backend foundation, database layer, `ContactMessage` ORM model, Pydantic v2 schemas, Resend email notification service, FastAPI `lifespan` table initialization, `POST /api/contact` endpoint, and automated `pytest` suite (unit + integration) are implemented and passing. Portfolio content data, styled Jinja2 frontend UI, and static assets are next.
 
 ---
 
@@ -10,12 +10,16 @@ FastAPI-based developer portfolio web application and backend foundation using J
 
 ```mermaid
 flowchart LR
-    Client["Client / Browser"] --> Main["app/main.py (FastAPI)"]
+    Client["Client / Browser"] --> Main["app/main.py (FastAPI + lifespan)"]
     Main --> Templates["app/templates/index.html (Jinja2)"]
-    Main --> Config["app/config.py (Settings)"]
-    Config --> DB["app/database.py (Engine & Session)"]
+    Main --> Schemas["app/schemas.py (Pydantic v2)"]
+    Main --> DB["app/database.py (Engine & Session)"]
+    Main --> Email["app/services/email.py (Resend)"]
     DB --> Models["app/models.py (ContactMessage)"]
-    Schemas["app/schemas.py (Pydantic v2)"] -.->|"Input / ORM validation"| Models
+    Config["app/config.py (Settings)"] --> DB
+    Config --> Email
+    Config --> Main
+    Email -.->|"If RESEND_API_KEY is set"| Resend["Resend API"]
 ```
 
 ---
@@ -28,16 +32,20 @@ developer-portfolio/
 │   ├── __init__.py
 │   ├── config.py              # Pydantic Settings loader with lru_cache
 │   ├── database.py            # SQLAlchemy engine, SessionLocal, Base, get_db dependency
-│   ├── main.py                # FastAPI app, static mount, Jinja2 setup, base routes
+│   ├── main.py                # FastAPI app, lifespan table creation, routes
 │   ├── models.py              # SQLAlchemy ORM models (ContactMessage)
 │   ├── schemas.py             # Pydantic v2 request/response schemas
+│   ├── services/
+│   │   ├── __init__.py
+│   │   └── email.py           # Resend email notification service
 │   ├── data/                  # Reserved for portfolio content data
 │   ├── static/
 │   │   ├── css/
 │   │   └── js/
 │   └── templates/
 │       └── index.html         # Base landing template
-├── tests/                     # Reserved for pytest test suite
+├── tests/
+│   └── test_contact.py        # Unit & integration pytest suite
 ├── .env.example               # Environment variable template
 ├── .gitignore
 └── requirements.txt
@@ -54,7 +62,9 @@ developer-portfolio/
 | Configuration | `pydantic-settings` (`.env`, UTF-8) |
 | Validation | Pydantic v2 (`pydantic[email]`) |
 | ORM / Database | SQLAlchemy 2.0, SQLite (default; swappable via `DATABASE_URL`) |
-| Planned Dependencies | `python-multipart`, `resend`, `pytest`, `httpx` (already listed in `requirements.txt`) |
+| Email Delivery | Resend (`resend` SDK) |
+| Testing | `pytest`, `httpx` (via FastAPI `TestClient`) |
+| Planned / Unused Yet | `python-multipart` (listed in `requirements.txt`) |
 
 Tested locally on **Python 3.15.3**.
 
@@ -68,11 +78,11 @@ Copy `.env.example` to `.env` and adjust values as needed:
 
 | Variable | Type | Default | Description |
 | --- | --- | --- | --- |
-| `APP_NAME` | `str` | `"My Portfolio"` | FastAPI title, template heading, and `/health` response field |
+| `APP_NAME` | `str` | `"My Portfolio"` | FastAPI title, template heading, `/health` field, and email subject prefix |
 | `DATABASE_URL` | `str` | `"sqlite:///./portfolio.db"` | SQLAlchemy connection URL |
-| `OWNER_EMAIL` | `str` | `"you@example.com"` | Portfolio owner email address (for upcoming contact delivery) |
-| `RESEND_API_KEY` | `str` | `""` | API key placeholder for upcoming Resend integration |
-| `RESEND_FROM_EMAIL` | `str` | `"onboarding@resend.dev"` | Sender address placeholder for upcoming Resend integration |
+| `OWNER_EMAIL` | `str` | `"you@example.com"` | Recipient email address for contact notifications |
+| `RESEND_API_KEY` | `str` | `""` | Resend API key; when empty, email sending is skipped safely |
+| `RESEND_FROM_EMAIL` | `str` | `"onboarding@resend.dev"` | Sender address used for Resend notifications |
 
 ---
 
@@ -95,7 +105,7 @@ source .venv/bin/activate
 ### 2. Install dependencies
 
 ```powershell
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ### 3. Configure environment variables
@@ -113,34 +123,66 @@ cp .env.example .env
 ### 4. Start the development server
 
 ```powershell
-uvicorn app.main:app --reload
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
+
+> **Windows tip:** Prefer `python.exe -m uvicorn` / `python.exe -m pytest` over the `.exe` wrappers inside `.venv\Scripts\`. If the project folder is ever moved or renamed, hardcoded paths inside `.exe` launchers break until the virtual environment is recreated.
 
 | URL | Purpose |
 | --- | --- |
 | `http://127.0.0.1:8000/` | Portfolio landing page (Jinja2) |
 | `http://127.0.0.1:8000/health` | Service health check |
-| `http://127.0.0.1:8000/docs` | Swagger UI (OpenAPI) |
+| `http://127.0.0.1:8000/docs` | Swagger UI (interactive OpenAPI testing) |
 | `http://127.0.0.1:8000/redoc` | ReDoc documentation |
 
 ---
 
-## Implemented Endpoints
+## API Endpoints
 
-| Method | Path | Response Type | Description |
-| --- | --- | --- | --- |
-| `GET` | `/` | `text/html` | Renders `app/templates/index.html` with `{"app_name": settings.app_name}` |
-| `GET` | `/health` | `application/json` | Returns `{"status": "ok", "app": "<APP_NAME>"}` |
+| Method | Path | Status | Response Type | Description |
+| --- | --- | --- | --- | --- |
+| `GET` | `/` | `200` | `text/html` | Renders `app/templates/index.html` with `{"app_name": settings.app_name}` |
+| `GET` | `/health` | `200` | `application/json` | Returns `{"status": "ok", "app": "<APP_NAME>"}` |
+| `POST` | `/api/contact` | `201` | `application/json` | Validates, persists a contact message, triggers email notification, and returns the saved record |
+
+### `POST /api/contact`
+
+**Request body (`ContactMessageCreate`):**
+```json
+{
+  "name": "  Rohan  ",
+  "email": "rohan@example.com",
+  "subject": "  Portfolio Test  ",
+  "message": "Hello! Checking if my contact API works properly."
+}
+```
+
+**Success response (`201 Created`, `ContactMessageResponse`):**
+```json
+{
+  "id": 1,
+  "name": "Rohan",
+  "email": "rohan@example.com",
+  "subject": "Portfolio Test",
+  "message": "Hello! Checking if my contact API works properly.",
+  "email_sent": false,
+  "created_at": "2026-12-23T17:48:00Z"
+}
+```
+
+- Invalid or whitespace-only inputs return **`422 Unprocessable Content`** and are never written to the database.
+- Opening `/api/contact` directly in a browser sends a `GET` request and correctly returns **`405 Method Not Allowed`**; use Swagger UI (`/docs`) or an HTTP client for manual testing.
 
 ---
 
-## Data Layer & Validation
+## Data Layer, Validation & Services
 
 ### Database Session Management (`app/database.py`)
 - **`engine`**: Created from `settings.database_url`. Passes `{"check_same_thread": False}` only when the URL starts with `sqlite`, keeping the setup portable to PostgreSQL/MySQL.
 - **`SessionLocal`**: Configured with `autocommit=False` and `autoflush=False` for explicit transaction control.
 - **`Base`**: Subclass of SQLAlchemy 2.0 `DeclarativeBase`.
 - **`get_db()`**: FastAPI generator dependency yielding a scoped `Session` and closing it in a `finally` block.
+- **Startup Initialization (`app/main.py`)**: Uses FastAPI's `lifespan` async context manager to run `Base.metadata.create_all(bind=engine)` on boot (replacing the deprecated `@app.on_event("startup")`).
 
 ### ORM Model: `ContactMessage` (`app/models.py`)
 Table name: `contact_messages`
@@ -155,54 +197,75 @@ Table name: `contact_messages`
 | `email_sent` | `Boolean` | `NOT NULL`, default `False` |
 | `created_at` | `DateTime(timezone=True)` | `NOT NULL`, default `lambda: datetime.now(timezone.utc)` |
 
-> **Note:** Automatic table creation (`Base.metadata.create_all(bind=engine)`) is not yet wired into FastAPI startup. It will be added alongside the contact submission endpoint (or migrations).
-
 ### Pydantic Schemas (`app/schemas.py`)
-
 - **`ContactMessageCreate`** (input validation):
   - `name`: `str`, `min_length=2`, `max_length=100`
   - `email`: `EmailStr`, `max_length=255`
   - `subject`: `str`, `min_length=3`, `max_length=150`
   - `message`: `str`, `min_length=10`, `max_length=5000`
-  - `strip_whitespace` (`@field_validator(..., mode="before")`): trims string values on `name`, `subject`, and `message` *before* length checks, ensuring whitespace-only strings are rejected.
+  - `strip_whitespace` (`@field_validator(..., mode="before")`): trims strings on `name`, `subject`, and `message` *before* length checks so whitespace-only payloads are rejected.
 - **`ContactMessageResponse`** (output serialization):
-  - Uses `ConfigDict(from_attributes=True)` to serialize `ContactMessage` ORM instances directly (`id`, `name`, `email`, `subject`, `message`, `email_sent`, `created_at`).
+  - Uses `ConfigDict(from_attributes=True)` to serialize `ContactMessage` ORM instances directly.
+
+### Email Notification Service (`app/services/email.py`)
+- **`send_contact_notification(*, name, email, subject, message) -> bool`**:
+  - Returns `False` (with a warning log) if `RESEND_API_KEY` is unset, keeping local development and tests working without external credentials.
+  - Escapes user-provided fields with `html.escape()` (converting `\n` to `<br>`) to prevent HTML injection in emails.
+  - Sends both `text` and `html` bodies with `reply_to` set to the sender's email address and subject prefixed with `[<APP_NAME>]`.
+  - Wraps the Resend API call in `try/except`, logging failures and returning `False` rather than raising a 500 error.
 
 ---
 
 ## Key Engineering Decisions
 
-1. **Conditional SQLite threading args**: `check_same_thread=False` is applied only for SQLite URLs so moving to a server database requires only changing `DATABASE_URL`.
-2. **Pre-validation whitespace normalization**: Using `mode="before"` in Pydantic v2 ensures values like `"   "` are stripped to `""` and caught by `min_length` instead of bypassing validation.
-3. **Timezone-aware UTC timestamps**: `created_at` uses a callable (`lambda: datetime.now(timezone.utc)`) rather than a naive timestamp or a static value evaluated at import time.
-4. **Strict DB/schema boundary**: ORM persistence (`models.py`) and transport validation (`schemas.py`) are separated, with `from_attributes=True` handling explicit conversion.
-5. **Cached settings object**: `get_settings()` uses `@lru_cache` to avoid re-reading `.env` on every request or import.
+1. **Persist before notifying**: `POST /api/contact` commits the message to the database (`email_sent=False`) *before* calling Resend, then updates `email_sent=True` only on success. Visitor submissions are never lost during email outages.
+2. **Sync `def` endpoints for blocking I/O**: `create_contact_message` is a plain `def` (not `async def`) because both the SQLAlchemy sync `Session` and `resend.Emails.send` are blocking; FastAPI automatically dispatches them to a worker threadpool.
+3. **HTML escaping in email templates**: All user-supplied values are escaped via `html.escape()` before interpolating into HTML email bodies.
+4. **Conditional SQLite threading args**: `check_same_thread=False` is applied only for SQLite URLs so moving to a server database requires only changing `DATABASE_URL`.
+5. **Pre-validation whitespace normalization**: `mode="before"` in Pydantic v2 strips `"   "` to `""` before `min_length` validation runs.
+6. **Timezone-aware UTC timestamps**: `created_at` uses `lambda: datetime.now(timezone.utc)` instead of a naive or import-time static timestamp.
+7. **Cached settings**: `get_settings()` uses `@lru_cache` to avoid re-reading `.env` on every request.
 
 ---
 
-## Quick Verification
+## Testing
 
-Until the `pytest` suite is added in `tests/`, you can verify the current modules directly:
+Automated tests live in `tests/test_contact.py` and run without touching `portfolio.db` or sending real emails:
 
+- **Integration tests (4)** — using FastAPI `TestClient`, an isolated temporary SQLite database (`tmp_path`), `get_db` dependency override, and mocked `send_contact_notification`:
+  - `GET /health` and `GET /` responses
+  - `POST /api/contact` persists trimmed data and sets `email_sent=True` on delivery success
+  - `POST /api/contact` still persists with `email_sent=False` when email delivery fails
+  - Invalid/whitespace-only payloads return `422` and create no DB row
+- **Unit tests (3)** — testing `send_contact_notification` in isolation with mocked settings and Resend SDK:
+  - Skips send and returns `False` when `RESEND_API_KEY` is empty
+  - Escapes HTML, converts newlines to `<br>`, sets `reply_to`, and returns `True`
+  - Catches exceptions and returns `False` without crashing
+
+Run the test suite:
 ```powershell
-# Verify config, database engine, and ORM table registration
-.\.venv\Scripts\python.exe -c "from app.config import get_settings; from app.database import Base; import app.models; print(get_settings().app_name, list(Base.metadata.tables.keys()))"
-
-# Verify Pydantic schema normalization and validation
-.\.venv\Scripts\python.exe -c "from app.schemas import ContactMessageCreate; print(ContactMessageCreate(name='  Rohan  ', email='rohan@example.com', subject='  Hi there  ', message='  This is a valid test message.  '))"
+.\.venv\Scripts\python.exe -m pytest -v
 ```
+
+Latest result: **7 passed** (1 upstream Starlette deprecation warning regarding `httpx`).
 
 ---
 
 ## Git History & Workflow
 
-Recent commits on `feat/backend-db-setup`:
+**Project setup & DB layer (`feat/backend-db-setup`, merged to `main`):**
 - `5aa119c` — `chore: initialize FastAPI portfolio project setup`
 - `fa26dcc` — `feat: add SQLAlchemy database setup`
 - `3f1ac55` — `feat: add ContactMessage SQLAlchemy model`
 - `a4d9df0` — `feat: add Pydantic contact message schemas`
+- `205f99b` — `docs: add README for backend DB setup and schemas`
 
-This branch stays scoped to **project setup + database/data layer + validation schemas**. New features should be developed on dedicated feature branches after merging `feat/backend-db-setup` into `main`.
+**Contact API & email delivery (`feat/contact-api-email`, current branch):**
+- `450469a` — `feat: add Resend email notification service`
+- `66bd4b3` — `feat: add lifespan table creation and contact API endpoint`
+- `7eb878a` — `test: add pytes suite for contact API and email service`
+
+After committing this README update, merge `feat/contact-api-email` into `main` and create a new feature branch (e.g. `feat/portfolio-ui`) for portfolio content and frontend templates/assets.
 
 ---
 
@@ -212,7 +275,7 @@ This branch stays scoped to **project setup + database/data layer + validation s
 - [x] SQLAlchemy 2.0 engine, session factory, and `get_db` dependency
 - [x] `ContactMessage` ORM model
 - [x] Pydantic v2 `ContactMessageCreate` and `ContactMessageResponse` schemas
-- [ ] Table creation on startup (`lifespan`) and contact submission API endpoint
-- [ ] Email notification integration (Resend)
-- [ ] Portfolio data layer, Jinja2 UI templates, and static assets
-- [ ] Automated tests with `pytest` and `httpx`
+- [x] Email notification integration (`app/services/email.py` via Resend)
+- [x] Table creation on startup (`lifespan`) and `POST /api/contact` API endpoint
+- [x] Automated unit & integration tests with `pytest` and `httpx`
+- [ ] Portfolio data layer, Jinja2 UI templates, and static assets (`feat/portfolio-ui`)
