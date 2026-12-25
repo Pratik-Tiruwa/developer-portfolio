@@ -1,4 +1,4 @@
-<!-- David Heckhoff cube mark + clean navigation + Harry Atkins mode pills -->
+<!-- Brand mark + clean navigation + display mode pills -->
 <header class="site-header" id="site-header">
     <div class="container header-inner">
         <a class="brand" href="#top" aria-label="{{ portfolio.profile.name }} home">
@@ -19,7 +19,7 @@
         </nav>
 
         <div class="header-controls">
-            <!-- Compact Harry Atkins mode toggles (also keyboard: t, d, m) -->
+            <!-- Compact display mode toggles (also keyboard: t, d, m) -->
             <div class="mode-pills" role="group" aria-label="Display modes">
                 <button class="mode-pill" id="toggle-dark" type="button" aria-pressed="false" title="Toggle Dark mode (D)">
                     <span class="mode-pill-dot" aria-hidden="true"></span>
@@ -53,6 +53,9 @@
             <a href="#skills">Skills</a>
             <a href="#contact">Contact</a>
             <a href="{{ portfolio.profile.github_url }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            {% if portfolio.profile.linkedin_url %}
+            <a href="{{ portfolio.profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            {% endif %}
         </nav>
         <div class="mobile-modes">
             <button class="drawer-mode-btn" data-proxy-toggle="toggle-text" type="button">Text mode</button>

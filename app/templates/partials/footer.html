@@ -11,6 +11,9 @@
 
         <div class="footer-right">
             <a href="{{ portfolio.profile.github_url }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            {% if portfolio.profile.linkedin_url %}
+            <a href="{{ portfolio.profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            {% endif %}
             <button class="top-btn" id="back-to-top" type="button">Top ↑</button>
         </div>
     </div>

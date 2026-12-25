@@ -31,7 +31,7 @@
                     <!-- Interactive responsive layout preview showing Desktop / Tablet / Mobile adaptation -->
                     <div class="device-preview" aria-label="Interactive responsive layout preview">
                         <div class="device-toolbar">
-                            <span class="mono device-url">madeoverinfluence</span>
+                            <a class="mono device-url" href="https://madeoverinfluence.com" target="_blank" rel="noopener noreferrer">madeoverinfluence.com ↗</a>
                             <div class="device-switcher" role="group" aria-label="Viewport size">
                                 <button class="dev-btn is-active" type="button" data-device="desktop" aria-pressed="true">Desktop</button>
                                 <button class="dev-btn" type="button" data-device="tablet" aria-pressed="false">Tablet</button>
@@ -44,16 +44,37 @@
                                 <div class="df-bar" aria-hidden="true">
                                     <span></span><span></span><span></span>
                                 </div>
-                                <div class="df-canvas" aria-hidden="true">
-                                    <div class="df-hero-block">
-                                        <span class="df-tag"></span>
-                                        <span class="df-line df-line-lg"></span>
-                                        <span class="df-line df-line-sm"></span>
-                                    </div>
-                                    <div class="df-grid">
-                                        <span class="df-tile df-tile-accent"></span>
-                                        <span class="df-tile"></span>
-                                        <span class="df-tile"></span>
+                                <div class="df-screen">
+                                    <img
+                                        class="df-desktop-img"
+                                        src="{{ url_for('static', path='images/project-moi.webp') }}"
+                                        alt="MadeOverInfluence live website preview"
+                                        loading="lazy"
+                                    >
+                                    <div class="df-responsive-mock" aria-hidden="true">
+                                        <div class="dm-nav">
+                                            <span class="dm-brand">MOI</span>
+                                            <div class="dm-links">
+                                                <span>About</span>
+                                                <span>Creators</span>
+                                                <span>Works</span>
+                                            </div>
+                                            <span class="dm-cta-sm">Let's Talk</span>
+                                            <span class="dm-burger"><i></i><i></i></span>
+                                        </div>
+                                        <div class="dm-body">
+                                            <span class="dm-pill"><i></i>Creator-First</span>
+                                            <div class="dm-heading">
+                                                <span>Enriching</span>
+                                                <span class="dm-grad">Creators.</span>
+                                                <span class="dm-muted">Elevating Brands.</span>
+                                            </div>
+                                            <p class="dm-sub">Scaling long-term creator careers &amp; brand partnerships.</p>
+                                            <div class="dm-actions">
+                                                <span class="dm-btn dm-btn-primary">Partner With Us →</span>
+                                                <span class="dm-btn dm-btn-ghost">Meet Creators</span>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -107,7 +128,6 @@
                 </div>
 
                 <div class="wp-foot mono">
-                    <span class="muted">Hover or click any step</span>
                     <span class="wp-deliverable-tag">End-to-end delivery</span>
                 </div>
             </div>

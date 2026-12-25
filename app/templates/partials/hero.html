@@ -3,10 +3,8 @@
     <div class="container hero-grid">
         <div class="hero-copy">
             <div class="hero-status reveal-load">
-                <span class="dot" id="api-dot" aria-hidden="true"></span>
+                <span class="dot is-ok" aria-hidden="true"></span>
                 <span>{{ portfolio.profile.role }} · {{ portfolio.profile.city }}</span>
-                <span class="status-sep" aria-hidden="true">·</span>
-                <span class="mono" id="api-status-text">Checking API</span>
             </div>
 
             <h1 class="hero-title reveal-load" id="hero-heading">
@@ -33,6 +31,11 @@
                     </svg>
                     <span>GitHub</span>
                 </a>
+                {% if portfolio.profile.resume_url %}
+                <a class="btn-github" href="{{ portfolio.profile.resume_url }}" target="_blank" rel="noopener noreferrer" download>
+                    <span>Resume ↗</span>
+                </a>
+                {% endif %}
             </div>
         </div>
 
@@ -120,7 +123,7 @@
     </a>
 </section>
 
-<!-- Harry Atkins-inspired scroll-collapsing wordmark divider -->
+<!-- Scroll-collapsing wordmark divider -->
 <section class="wordmark-band" id="wordmark-band" aria-hidden="true">
     <div class="container wordmark-inner">
         <div class="wm-half">
@@ -130,7 +133,6 @@
         </div>
         <div class="wm-meta mono">
             <span>Selected work</span>
-            <span class="tabular" id="viewport-readout">1440×900</span>
         </div>
         <div class="wm-half wm-half-right">
             {%- for ch in portfolio.profile.last_name -%}

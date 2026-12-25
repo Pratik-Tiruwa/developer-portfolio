@@ -5,7 +5,6 @@
             <h2 class="section-heading" id="contact-heading">Get in touch</h2>
             <p class="contact-desc">
                 Available for freelance websites, backend APIs, and full-stack developer roles.
-                Messages are validated and saved directly via FastAPI.
             </p>
 
             <dl class="info-list">
@@ -17,22 +16,19 @@
                     <dt class="mono">GitHub</dt>
                     <dd><a class="inline-link" href="{{ portfolio.profile.github_url }}" target="_blank" rel="noopener noreferrer">Pratik-Tiruwa ↗</a></dd>
                 </div>
+                {% if portfolio.profile.linkedin_url %}
                 <div>
-                    <dt class="mono">Endpoint</dt>
-                    <dd class="mono">POST /api/contact</dd>
+                    <dt class="mono">LinkedIn</dt>
+                    <dd><a class="inline-link" href="{{ portfolio.profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">Connect ↗</a></dd>
                 </div>
+                {% endif %}
+                {% if portfolio.profile.resume_url %}
+                <div>
+                    <dt class="mono">Resume</dt>
+                    <dd><a class="inline-link" href="{{ portfolio.profile.resume_url }}" target="_blank" rel="noopener noreferrer" download>Download PDF ↗</a></dd>
+                </div>
+                {% endif %}
             </dl>
-
-            <div class="health-mini">
-                <div class="hm-top mono">
-                    <span>Backend health</span>
-                    <button class="ping-btn" id="ping-health-btn" type="button">Ping ↻</button>
-                </div>
-                <div class="hm-row mono">
-                    <span id="hm-status">GET /health</span>
-                    <span class="tabular" id="hm-latency">— ms</span>
-                </div>
-            </div>
         </div>
 
         <div class="contact-form-col reveal">
@@ -71,22 +67,10 @@
                         <span class="btn-label">Send message</span>
                         <span class="btn-arrow" aria-hidden="true">→</span>
                     </button>
-                    <span class="mono muted">SQLAlchemy · Resend</span>
                 </div>
 
                 <div class="form-feedback" id="form-feedback" role="status" aria-live="polite" hidden></div>
             </form>
-
-            <div class="receipt">
-                <div class="receipt-head mono">
-                    <span>POST /api/contact</span>
-                    <span id="receipt-status">ready</span>
-                </div>
-                <pre class="receipt-body mono" id="receipt-body">{
-  "validation": "Pydantic v2",
-  "database": "SQLite / SQLAlchemy"
-}</pre>
-            </div>
         </div>
     </div>
 </section>
