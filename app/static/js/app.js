@@ -304,8 +304,34 @@
             activeIdx = (idx + projects.length) % projects.length;
             const p = projects[activeIdx];
 
-            document.getElementById("modal-img").src = `/static/${p.image}`;
-            document.getElementById("modal-img").alt = p.image_alt;
+            const modalImg = document.getElementById("modal-img");
+            const modalVideo = document.getElementById("modal-video");
+
+            if (p.modal_video && modalVideo) {
+                const videoSrc = `/static/${p.modal_video}`;
+                if (modalImg) {
+                    modalImg.hidden = true;
+                    modalImg.src = "";
+                }
+                modalVideo.poster = `/static/${p.image}`;
+                modalVideo.setAttribute("aria-label", p.image_alt || p.title);
+                if (modalVideo.getAttribute("src") !== videoSrc) {
+                    modalVideo.setAttribute("src", videoSrc);
+                }
+                modalVideo.hidden = false;
+                modalVideo.currentTime = 0;
+                modalVideo.play().catch(() => {});
+            } else {
+                if (modalVideo) {
+                    modalVideo.pause();
+                    modalVideo.hidden = true;
+                }
+                if (modalImg) {
+                    modalImg.hidden = false;
+                    modalImg.src = `/static/${p.image}`;
+                    modalImg.alt = p.image_alt;
+                }
+            }
             document.getElementById("modal-index").textContent = p.index;
             document.getElementById("modal-label").textContent = p.label;
             document.getElementById("modal-title").textContent = p.title;
@@ -378,6 +404,8 @@
         };
 
         const closeModal = () => {
+            const modalVideo = document.getElementById("modal-video");
+            if (modalVideo) modalVideo.pause();
             modal.hidden = true;
             document.body.style.overflow = "";
             lastTrigger?.focus();
@@ -424,35 +452,6 @@
         });
     }
 
-    async function pingHealth(notify = false) {
-        const dot = document.getElementById("api-dot");
-        const statusText = document.getElementById("api-status-text");
-        const hmStatus = document.getElementById("hm-status");
-        const hmLat = document.getElementById("hm-latency");
-
-        const t0 = performance.now();
-        try {
-            const res = await fetch("/health", { cache: "no-store" });
-            const ms = Math.max(1, Math.round(performance.now() - t0));
-            const data = await res.json();
-            if (data?.status === "ok") {
-                dot?.classList.remove("is-err");
-                dot?.classList.add("is-ok");
-                if (statusText) statusText.textContent = `API ${res.status} ok`;
-                if (hmStatus) hmStatus.textContent = `GET /health → ${res.status} ok`;
-                if (hmLat) hmLat.textContent = `${ms} ms`;
-                if (notify) showToast(`GET /health → 200 ok (${ms} ms)`);
-            }
-        } catch {
-            dot?.classList.remove("is-ok");
-            dot?.classList.add("is-err");
-            if (statusText) statusText.textContent = "API offline";
-            if (hmStatus) hmStatus.textContent = "GET /health → offline";
-            if (hmLat) hmLat.textContent = "— ms";
-            if (notify) showToast("API offline");
-        }
-    }
-
     function initReadouts() {
         const clock = document.getElementById("mumbai-clock");
         if (clock) {
@@ -466,16 +465,6 @@
             update();
             window.setInterval(update, 30000);
         }
-
-        const vp = document.getElementById("viewport-readout");
-        if (vp) {
-            const updateVp = () => { vp.textContent = `${window.innerWidth}×${window.innerHeight}`; };
-            updateVp();
-            window.addEventListener("resize", updateVp, { passive: true });
-        }
-
-        pingHealth(false);
-        document.getElementById("ping-health-btn")?.addEventListener("click", () => pingHealth(true));
     }
 
     function initContact() {
@@ -498,8 +487,6 @@
         const submitBtn = document.getElementById("contact-submit");
         const btnLabel = submitBtn?.querySelector(".btn-label");
         const feedback = document.getElementById("form-feedback");
-        const receiptStatus = document.getElementById("receipt-status");
-        const receiptBody = document.getElementById("receipt-body");
 
         const clearErrors = () => {
             Object.keys(fields).forEach((k) => {
@@ -519,14 +506,6 @@
             feedback.classList.remove("is-success", "is-error");
             feedback.classList.add(kind === "success" ? "is-success" : "is-error");
             feedback.textContent = msg;
-        };
-
-        const setReceipt = (kind, label, obj) => {
-            if (receiptStatus) {
-                receiptStatus.textContent = label;
-                receiptStatus.className = kind === "ok" ? "is-ok" : kind === "err" ? "is-err" : "";
-            }
-            if (receiptBody) receiptBody.textContent = JSON.stringify(obj, null, 2);
         };
 
         const setLoading = (loading) => {
@@ -569,7 +548,6 @@
             if (!valid) return;
 
             setLoading(true);
-            setReceipt("", "sending", payload);
 
             try {
                 const res = await fetch("/api/contact", {
@@ -582,16 +560,10 @@
                 if (res.status === 201) {
                     form.reset();
                     if (countEl) countEl.textContent = "0 / 5000";
-                    setReceipt("ok", "201 Created", {
-                        id: body.id,
-                        name: body.name,
-                        email_sent: body.email_sent,
-                        created_at: body.created_at,
-                    });
                     const note = body.email_sent
-                        ? "Email notification sent."
-                        : "Saved in database (email disabled in this environment).";
-                    setFeedback("success", `Message #${body.id} saved. ${note}`);
+                        ? "Thanks for reaching out — I'll get back to you soon."
+                        : "Your message was received.";
+                    setFeedback("success", note);
                     return;
                 }
 
@@ -600,15 +572,12 @@
                         const field = issue.loc?.[issue.loc.length - 1];
                         if (field && errors[field]) setError(field, issue.msg);
                     });
-                    setReceipt("err", "422 Invalid", body);
                     setFeedback("error", "Please fix the highlighted fields and try again.");
                     return;
                 }
 
-                setReceipt("err", `${res.status} Error`, body);
                 setFeedback("error", "Something went wrong. Please try again.");
             } catch {
-                setReceipt("err", "network error", { error: "Could not reach /api/contact" });
                 setFeedback("error", "Network error. Check that the server is running.");
             } finally {
                 setLoading(false);
@@ -1233,7 +1202,9 @@
         renderer.setClearColor(0x000000, 0);
 
         const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
+        const fov = 42;
+        const halfTan = Math.tan((fov * Math.PI) / 360);
+        const camera = new THREE.PerspectiveCamera(fov, 1.32, 0.1, 60);
         camera.position.set(0, 0, 11.4);
 
         const sphereRoot = new THREE.Group();
@@ -1253,28 +1224,55 @@
         const eqMat = new THREE.MeshBasicMaterial({
             color: new THREE.Color("#d95a2b"),
             transparent: true,
-            opacity: 0.28,
+            opacity: 0.24,
         });
         const eqRing = new THREE.Mesh(new THREE.TorusGeometry(3.05, 0.011, 10, 128), eqMat);
         eqRing.rotation.x = Math.PI / 2 - 0.22;
         sphereRoot.add(eqRing);
 
-        // Helper to draw crisp HiDPI text label sprites for each technology
-        const makeLabelTexture = (text, colorHex) => {
+        // Helper to draw crisp HiDPI pill label sprites so text stays legible over wires/dots
+        const makeLabelTexture = (text, colorHex, pillBg, pillBorder) => {
             const c = document.createElement("canvas");
             const ctx = c.getContext("2d");
-            const font = "500 34px 'IBM Plex Mono', monospace";
+            const font = "600 28px 'IBM Plex Mono', monospace";
             ctx.font = font;
             const tw = Math.ceil(ctx.measureText(text).width);
-            c.width = tw + 36;
-            c.height = 56;
+            const padX = 20;
+            const padY = 10;
+            c.width = tw + padX * 2;
+            c.height = 30 + padY * 2;
+
+            // Rounded pill backdrop
+            const r = c.height / 2;
+            ctx.beginPath();
+            ctx.moveTo(r, 2);
+            ctx.lineTo(c.width - r, 2);
+            ctx.arcTo(c.width - 2, 2, c.width - 2, r, r - 2);
+            ctx.arcTo(c.width - 2, c.height - 2, c.width - r, c.height - 2, r - 2);
+            ctx.lineTo(r, c.height - 2);
+            ctx.arcTo(2, c.height - 2, 2, r, r - 2);
+            ctx.arcTo(2, 2, r, 2, r - 2);
+            ctx.closePath();
+
+            if (pillBg) {
+                ctx.fillStyle = pillBg;
+                ctx.fill();
+            }
+            if (pillBorder) {
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = pillBorder;
+                ctx.stroke();
+            }
+
             ctx.font = font;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillStyle = colorHex;
             ctx.fillText(text, c.width / 2, c.height / 2 + 1);
+
             const tex = new THREE.CanvasTexture(c);
             tex.minFilter = THREE.LinearFilter;
+            tex.magFilter = THREE.LinearFilter;
             return { tex, aspect: c.width / c.height };
         };
 
@@ -1283,14 +1281,15 @@
             new THREE.Vector3(0.0, 0.55, 0.85),   // 01 Frontend (front-top)
             new THREE.Vector3(0.85, 0.15, 0.35),  // 02 Backend (right)
             new THREE.Vector3(-0.85, 0.1, 0.3),   // 03 Databases (left)
-            new THREE.Vector3(0.25, -0.7, -0.6),  // 04 Tools & testing (back-bottom)
+            new THREE.Vector3(0.25, -0.7, -0.6),  // 04 Tools & DevOps (back-bottom)
             new THREE.Vector3(-0.4, 0.35, -0.82), // 05 AI & integrations (back-top)
         ];
 
         const radius = 3.05;
         const nodes = [];
-        const lineData = []; // { line, catIdx }
+        const lineData = []; // { lines, lineMat, catIdx }
         const catCenters = [];
+        const catCenterWorld = [];
 
         const nodeGeo = new THREE.SphereGeometry(0.075, 16, 16);
 
@@ -1305,10 +1304,12 @@
             const clusterPositions = [];
             const centerAcc = new THREE.Vector3();
 
+            // Uniform ring radius scaled by cluster size so adjacent labels stay well separated
+            const spread = techs.length <= 1 ? 0 : Math.min(0.60, 0.44 + techs.length * 0.022);
+
             techs.forEach((label, tIdx) => {
-                // Arrange each category's items in a balanced organic ring around its anchor
-                const angle = (tIdx / Math.max(1, techs.length)) * Math.PI * 2 + catIdx * 0.6;
-                const spread = techs.length === 1 ? 0 : 0.46 + (tIdx % 2) * 0.12;
+                // Start at top (Math.PI / 2) so labels fan symmetrically around the polygon
+                const angle = Math.PI / 2 - (tIdx / Math.max(1, techs.length)) * Math.PI * 2;
                 const pos = anchor.clone()
                     .addScaledVector(tangentU, Math.cos(angle) * spread)
                     .addScaledVector(tangentV, Math.sin(angle) * spread)
@@ -1327,18 +1328,16 @@
                 dot.position.copy(pos);
                 sphereRoot.add(dot);
 
-                const spriteInfo = makeLabelTexture(label, "#1f2430");
+                const spriteInfo = makeLabelTexture(label, "#1f2430", "rgba(247, 239, 228, 0.88)", null);
                 const spriteMat = new THREE.SpriteMaterial({
                     map: spriteInfo.tex,
                     transparent: true,
-                    opacity: 0.9,
+                    opacity: 0.95,
                     depthWrite: false,
                 });
+                // Add sprite directly to scene so its label offsets strictly in screen space (never behind/on its dot)
                 const sprite = new THREE.Sprite(spriteMat);
-                // Place label just outside the node
-                sprite.position.copy(pos).multiplyScalar(1.09);
-                sprite.scale.set(0.32 * spriteInfo.aspect, 0.32, 1);
-                sphereRoot.add(sprite);
+                scene.add(sprite);
 
                 nodes.push({
                     label,
@@ -1358,6 +1357,7 @@
             } else {
                 catCenters.push(anchor);
             }
+            catCenterWorld.push(new THREE.Vector3());
 
             // Connect each node inside the same category cluster as a clean constellation loop
             if (clusterPositions.length > 1) {
@@ -1388,18 +1388,31 @@
             const root = document.documentElement;
             const isDark = root.classList.contains("is-dark");
             const isMono = root.classList.contains("is-mono");
+            let pillBgActive;
+            let pillBgIdle;
+            let pillBorderActive;
+
             if (isMono) {
                 baseHex = isDark ? "#e6e9ef" : "#1f1f1f";
                 accentHex = isDark ? "#ffffff" : "#111111";
                 mutedHex = isDark ? "#6b7385" : "#8c8781";
+                pillBgActive = isDark ? "rgba(19, 22, 32, 0.94)" : "rgba(247, 239, 228, 0.94)";
+                pillBgIdle = isDark ? "rgba(19, 22, 32, 0.72)" : "rgba(247, 239, 228, 0.72)";
+                pillBorderActive = isDark ? "rgba(255, 255, 255, 0.36)" : "rgba(17, 17, 17, 0.26)";
             } else if (isDark) {
                 baseHex = "#d8e0f2";
                 accentHex = "#ff7a45";
                 mutedHex = "#5d6a8c";
+                pillBgActive = "rgba(19, 22, 32, 0.94)";
+                pillBgIdle = "rgba(19, 22, 32, 0.72)";
+                pillBorderActive = "rgba(240, 128, 70, 0.48)";
             } else {
                 baseHex = "#1f2430";
-                accentHex = "#d95a2b";
+                accentHex = "#c24912";
                 mutedHex = "#8a7e72";
+                pillBgActive = "rgba(255, 252, 247, 0.96)";
+                pillBgIdle = "rgba(247, 239, 228, 0.76)";
+                pillBorderActive = "rgba(194, 73, 18, 0.38)";
             }
             cageMat.color.set(mutedHex);
             cageMat.opacity = isDark ? 0.1 : 0.08;
@@ -1408,8 +1421,14 @@
             nodes.forEach((n) => {
                 const isSelected = activeCat === n.catIdx;
                 const prevTex = n.spriteInfo.tex;
-                const nextInfo = makeLabelTexture(n.label, isSelected ? accentHex : baseHex);
+                const nextInfo = makeLabelTexture(
+                    n.label,
+                    isSelected ? accentHex : baseHex,
+                    isSelected ? pillBgActive : pillBgIdle,
+                    isSelected ? pillBorderActive : null
+                );
                 n.spriteInfo = nextInfo;
+                n.aspect = nextInfo.aspect;
                 n.spriteMat.map = nextInfo.tex;
                 n.spriteMat.needsUpdate = true;
                 prevTex.dispose();
@@ -1496,10 +1515,11 @@
         new MutationObserver(rebuildLabelColors).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
         const resize = () => {
-            const size = Math.max(240, Math.round(canvas.clientWidth || 460));
-            camera.aspect = 1;
+            const w = Math.max(260, Math.round(canvas.clientWidth || 600));
+            const h = Math.max(220, Math.round(canvas.clientHeight || Math.round(w / 1.32)));
+            camera.aspect = w / h;
             camera.updateProjectionMatrix();
-            renderer.setSize(size, size, false);
+            renderer.setSize(w, h, false);
         };
         resize();
         window.addEventListener("resize", resize, { passive: true });
@@ -1531,7 +1551,12 @@
             sphereRoot.rotation.x += (targetRotX - sphereRoot.rotation.x) * 0.085;
             sphereRoot.updateMatrixWorld();
 
-            // Depth-fade & scale each technology label + dot so foreground pops and rear recedes
+            // Compute each cluster's current world-space center so labels radiate cleanly outward
+            catCenters.forEach((c, idx) => {
+                catCenterWorld[idx].copy(c).multiplyScalar(radius).applyMatrix4(sphereRoot.matrixWorld);
+            });
+
+            // Depth-fade, scale & position each technology label strictly outside its dot in screen space
             nodes.forEach((n) => {
                 n.dot.getWorldPosition(n.worldPos);
                 const depth = (n.worldPos.z + radius) / (radius * 2); // 0 (back) .. 1 (front)
@@ -1539,19 +1564,56 @@
                 const dimmed = activeCat !== -1 && !isSelected;
 
                 const baseAlpha = 0.24 + depth * 0.76;
-                const finalAlpha = dimmed ? baseAlpha * 0.25 : isSelected ? Math.min(1, baseAlpha + 0.18) : baseAlpha;
-                const s = (isSelected ? 0.44 : 0.35) * (0.78 + depth * 0.36);
+                const finalAlpha = dimmed ? baseAlpha * 0.22 : isSelected ? 1 : baseAlpha;
+                const s = (isSelected ? 0.39 : 0.31) * (0.84 + depth * 0.20);
 
-                n.spriteMat.opacity = finalAlpha;
-                n.sprite.scale.set(s * n.aspect, s, 1);
-                n.dotMat.opacity = dimmed ? 0.18 : 0.35 + depth * 0.65;
-                const ds = isSelected ? 1.45 : 0.75 + depth * 0.45;
+                const ds = isSelected ? 1.32 : 0.78 + depth * 0.42;
                 n.dot.scale.set(ds, ds, ds);
+                n.dot.renderOrder = isSelected ? 20 : dimmed ? 2 : 6 + Math.round(depth * 6);
+                n.dotMat.opacity = dimmed ? 0.16 : isSelected ? 1 : 0.38 + depth * 0.62;
+
+                // Outward vector from cluster center (when focused) or sphere center (when idle)
+                const origin = isSelected ? catCenterWorld[n.catIdx] : null;
+                const dx = origin ? n.worldPos.x - origin.x : n.worldPos.x;
+                const dy = origin ? n.worldPos.y - origin.y : n.worldPos.y;
+                const len = Math.hypot(dx, dy);
+                const ux = len > 0.14 ? dx / len : 0;
+                const uy = len > 0.14 ? dy / len : 1;
+
+                // Outward pivot ramp so diagonal labels stay completely outside their dot
+                const cx = Math.max(0, Math.min(1, 0.5 - ux * 1.1));
+                const cy = Math.max(0, Math.min(1, 0.5 - uy * 1.1));
+                n.sprite.center.set(cx, cy);
+
+                const gap = isSelected ? 0.21 : 0.16;
+                let sx = n.worldPos.x + ux * gap;
+                let sy = n.worldPos.y + uy * gap;
+                const sz = n.worldPos.z + (isSelected ? 0.18 : 0.06);
+
+                // Clamp softly inside the visible frustum (respecting wider aspect) so long labels never clip
+                const distZ = Math.max(2, camera.position.z - sz);
+                const maxHalfY = distZ * halfTan - 0.10;
+                const maxHalfX = distZ * halfTan * camera.aspect - 0.10;
+                const w = s * n.aspect;
+                const leftEdge = sx - cx * w;
+                const rightEdge = leftEdge + w;
+                if (leftEdge < -maxHalfX) sx += (-maxHalfX - leftEdge);
+                else if (rightEdge > maxHalfX) sx -= (rightEdge - maxHalfX);
+                const bottomEdge = sy - cy * s;
+                const topEdge = bottomEdge + s;
+                if (bottomEdge < -maxHalfY) sy += (-maxHalfY - bottomEdge);
+                else if (topEdge > maxHalfY) sy -= (topEdge - maxHalfY);
+
+                n.sprite.position.set(sx, sy, sz);
+                n.sprite.scale.set(w, s, 1);
+                n.sprite.renderOrder = isSelected ? 30 : dimmed ? 3 : 8 + Math.round(depth * 8);
+                n.spriteMat.depthTest = !isSelected;
+                n.spriteMat.opacity = finalAlpha;
             });
 
             lineData.forEach((ld) => {
                 const isSelected = activeCat === ld.catIdx;
-                ld.lineMat.opacity = isSelected ? 0.72 : activeCat === -1 ? 0.24 : 0.08;
+                ld.lineMat.opacity = isSelected ? 0.68 : activeCat === -1 ? 0.22 : 0.06;
             });
 
             renderer.render(scene, camera);
