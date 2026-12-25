@@ -13,12 +13,13 @@ PORTFOLIO: dict[str, Any] = {
             "backend APIs, and websites for freelance clients."
         ),
         "bio": (
-            "Experienced with React, Next.js, Node.js, Express.js, Python, FastAPI, "
-            "MongoDB, and PostgreSQL, focusing on clean API design, system architecture, "
-            "and scalable applications."
+            "Experienced with React, Next.js, Tailwind CSS, GSAP, Framer Motion, Three.js, "
+            "Node.js, Express.js, Python, FastAPI, Django, MongoDB, and PostgreSQL, focusing "
+            "on clean API design, interactive interfaces, and scalable applications."
         ),
         "github_url": "https://github.com/Pratik-Tiruwa",
         "linkedin_url": "",
+        "resume_url": "",
         "og_image": "images/dev-character-3d.webp",
     },
     "freelance": {
@@ -29,8 +30,8 @@ PORTFOLIO: dict[str, Any] = {
         ),
         "featured_project": "MadeOverInfluence",
         "featured_note": (
-            "MadeOverInfluence is a freelancing project I delivered for a client — "
-            "covering responsive frontend layout, brand presentation, and cross-device experience."
+            "Designed and built the brand website with a responsive layout, "
+            "clear visual hierarchy, and smooth cross-device experience."
         ),
         "workflow": [
             {"step": "01", "label": "Scope", "detail": "Clarify goals, pages, and technical requirements."},
@@ -42,13 +43,13 @@ PORTFOLIO: dict[str, Any] = {
             {
                 "index": "01",
                 "title": "Client & business websites",
-                "body": "Responsive, fast-loading websites structured clearly for desktop and mobile.",
+                "body": "Responsive, fast-loading websites styled with Tailwind CSS and smooth interactive animations.",
                 "inquiry_subject": "Freelance website inquiry",
             },
             {
                 "index": "02",
                 "title": "Full-stack web applications",
-                "body": "React or Next.js frontends connected to Node.js, Express.js, or FastAPI backends.",
+                "body": "React or Next.js frontends connected to Node.js, Express.js, FastAPI, or Django backends.",
                 "inquiry_subject": "Full-stack web app project",
             },
             {
@@ -63,14 +64,22 @@ PORTFOLIO: dict[str, Any] = {
         {
             "index": "01",
             "title": "Frontend",
-            "summary": "Component-driven interfaces, semantic HTML, and responsive CSS.",
-            "technologies": ["React", "Next.js", "HTML", "CSS", "JavaScript"],
+            "summary": "Component-driven interfaces, Tailwind CSS styling, and interactive animations.",
+            "technologies": [
+                "React",
+                "Next.js",
+                "Tailwind CSS",
+                "JavaScript",
+                "GSAP",
+                "Framer Motion",
+                "Three.js",
+            ],
         },
         {
             "index": "02",
             "title": "Backend",
             "summary": "REST API development, request validation, and server architecture.",
-            "technologies": ["Python", "FastAPI", "Node.js", "Express.js"],
+            "technologies": ["Python", "FastAPI", "Django", "Node.js", "Express.js"],
         },
         {
             "index": "03",
@@ -80,9 +89,9 @@ PORTFOLIO: dict[str, Any] = {
         },
         {
             "index": "04",
-            "title": "Tools & testing",
-            "summary": "Version control, CI/CD pipelines, containers, and automated testing.",
-            "technologies": ["Git", "GitHub", "GitHub Actions", "Docker", "pytest"],
+            "title": "Tools & DevOps",
+            "summary": "Version control, CI/CD pipelines, and containerized workflows.",
+            "technologies": ["Git", "GitHub", "Docker", "CI/CD Pipelines"],
         },
         {
             "index": "05",
@@ -94,12 +103,13 @@ PORTFOLIO: dict[str, Any] = {
     "projects": [
         {
             "slug": "ridenest",
-            "index": "02",
+            "index": "01",
             "title": "RideNest",
             "label": "Full-stack project",
             "filter_key": "fullstack",
             "is_freelance": False,
             "image": "images/project-ridenest.webp",
+            "modal_video": "images/project-ridenest.mp4",
             "image_alt": "RideNest live ride tracking interface showing a Mumbai route map, ETA, fare breakdown, and drop OTP",
             "summary": (
                 "A full-stack vehicle booking platform with real-time ride tracking, "
@@ -117,12 +127,13 @@ PORTFOLIO: dict[str, Any] = {
         },
         {
             "slug": "madeoverinfluence",
-            "index": "01",
+            "index": "02",
             "title": "MadeOverInfluence",
             "label": "Freelancing project",
             "filter_key": "freelance",
             "is_freelance": True,
             "image": "images/project-moi.webp",
+            "modal_video": "images/project-moi.mp4",
             "image_alt": "MadeOverInfluence website hero section displaying brand navigation, creator-first agency headline, and partnership call-to-action buttons",
             "summary": (
                 "A freelancing project delivered for a client. Built to present their brand "
@@ -134,8 +145,8 @@ PORTFOLIO: dict[str, Any] = {
                 "Clean page hierarchy focused on clarity and brand presentation",
             ],
             "stack": ["Freelance", "Responsive Web", "Frontend"],
-            "github_url": "",
-            "live_url": "",
+            "github_url": "https://github.com/Pratik-Tiruwa/MadeOverInfluence",
+            "live_url": "https://madeoverinfluence.com",
             "inquiry_subject": "Inquiry: MadeOverInfluence project",
         },
     ],
