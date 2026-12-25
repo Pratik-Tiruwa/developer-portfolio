@@ -2,7 +2,7 @@
 
 FastAPI-based developer portfolio web application and contact API backend built with Jinja2 templates, SQLAlchemy 2.0, Pydantic v2, and Resend.
 
-> **Current status:** Backend foundation, database layer, `ContactMessage` ORM model, Pydantic v2 schemas, Resend email notification service, FastAPI `lifespan` table initialization, `POST /api/contact` endpoint, and automated `pytest` suite (unit + integration) are implemented and passing. Portfolio content data, styled Jinja2 frontend UI, and static assets are next.
+> **Current status:** Backend foundation, database layer, `ContactMessage` ORM model, Pydantic v2 schemas, Resend email notification service, FastAPI `lifespan` table initialization, `POST /api/contact` endpoint, automated `pytest` suite (unit + integration), portfolio content data, modular Jinja2 frontend UI, and static assets (CSS, JS, 3D WebGL scenes, images) are implemented and passing.
 
 ---
 
@@ -38,12 +38,19 @@ developer-portfolio/
 │   ├── services/
 │   │   ├── __init__.py
 │   │   └── email.py           # Resend email notification service
-│   ├── data/                  # Reserved for portfolio content data
+│   ├── data/
+│   │   └── portfolio.py       # Portfolio profile, projects, freelance, and skills data
 │   ├── static/
+│   │   ├── favicon.svg
 │   │   ├── css/
+│   │   │   └── styles.css     # Responsive light/dark/monochrome theme styles
+│   │   ├── images/            # 3D character layers and project showcase images (.webp)
 │   │   └── js/
+│   │       └── app.js         # UI interactions, project modal, contact form, Three.js scenes
 │   └── templates/
-│       └── index.html         # Base landing template
+│       ├── base.html          # Base HTML shell and metadata
+│       ├── index.html         # Main portfolio page composing section partials
+│       └── partials/          # Navbar, hero, projects, freelance, skills, contact, modal, footer
 ├── tests/
 │   └── test_contact.py        # Unit & integration pytest suite
 ├── .env.example               # Environment variable template
@@ -141,7 +148,7 @@ cp .env.example .env
 
 | Method | Path | Status | Response Type | Description |
 | --- | --- | --- | --- | --- |
-| `GET` | `/` | `200` | `text/html` | Renders `app/templates/index.html` with `{"app_name": settings.app_name}` |
+| `GET` | `/` | `200` | `text/html` | Renders `app/templates/index.html` with `app_name`, `portfolio`, and `current_year` context |
 | `GET` | `/health` | `200` | `application/json` | Returns `{"status": "ok", "app": "<APP_NAME>"}` |
 | `POST` | `/api/contact` | `201` | `application/json` | Validates, persists a contact message, triggers email notification, and returns the saved record |
 
@@ -260,12 +267,22 @@ Latest result: **7 passed** (1 upstream Starlette deprecation warning regarding 
 - `a4d9df0` — `feat: add Pydantic contact message schemas`
 - `205f99b` — `docs: add README for backend DB setup and schemas`
 
-**Contact API & email delivery (`feat/contact-api-email`, current branch):**
+**Contact API & email delivery (`feat/contact-api-email`):**
 - `450469a` — `feat: add Resend email notification service`
 - `66bd4b3` — `feat: add lifespan table creation and contact API endpoint`
 - `7eb878a` — `test: add pytes suite for contact API and email service`
+- `9a0f2ce` — `docs: update README for contact API, email service, and tests`
 
-After committing this README update, merge `feat/contact-api-email` into `main` and create a new feature branch (e.g. `feat/portfolio-ui`) for portfolio content and frontend templates/assets.
+**Portfolio UI & assets (`feat/portfolio-ui`, current branch):**
+- `b6baa89` — `feat: add portfolio data module and pass context to home route`
+- `7f4f04f` — `feat: add favicon, 3D character layers, and project images`
+- `05f7324` — `feat: update project images, alt text, and RideNest links`
+- `44af434` — `feat: add base layout and modular portfolio section templates`
+- `f41a1fc` — `feat: add responsive portfolio styles and light/dark theme CSS`
+- `9e0734c` — `feat: add portfolio interactions, modal, contact form, and Three.js scenes`
+- `a2c66ca` — `test: verify rendered portfolio content and static assets on home route`
+
+Pending polish changes on `feat/portfolio-ui` include MadeOverInfluence links, updated skills, cleaned Contact/Hero sections, 3D constellation label overlap fixes, modal demo videos, and responsive preview updates.
 
 ---
 
@@ -278,4 +295,4 @@ After committing this README update, merge `feat/contact-api-email` into `main` 
 - [x] Email notification integration (`app/services/email.py` via Resend)
 - [x] Table creation on startup (`lifespan`) and `POST /api/contact` API endpoint
 - [x] Automated unit & integration tests with `pytest` and `httpx`
-- [ ] Portfolio data layer, Jinja2 UI templates, and static assets (`feat/portfolio-ui`)
+- [x] Portfolio data layer, Jinja2 UI templates, and static assets (`feat/portfolio-ui`)
