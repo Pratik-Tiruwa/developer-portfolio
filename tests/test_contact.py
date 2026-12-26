@@ -10,11 +10,13 @@ from sqlalchemy.orm import Session, sessionmaker
 
 import app.main as main_module 
 import app.services.email as email_service 
+from app.services.rate_limit import RATE_LIMIT_MAX_REQUESTS, reset_rate_limits
 from app.database import get_db 
 from app.models import ContactMessage 
 
 @pytest.fixture
 def test_env(tmp_path: Path) -> Generator[tuple[TestClient, sessionmaker[Session]], None, None]:
+    reset_rate_limits()
     db_file = tmp_path / "test_portfolio.db" 
     test_engine = create_engine(
         f"sqlite:///{db_file}", 
@@ -198,4 +200,70 @@ def test_email_service_returns_false_on_exception() -> None:
                 message="Testing resend exception handling.",
             )
             is False
-        ) 
+        )
+
+
+def test_contact_honeypot_skips_db_and_email(
+    test_env: tuple[TestClient, sessionmaker[Session]],
+) -> None:
+    client, session_factory = test_env
+
+    with patch.object(main_module, "send_contact_notification") as mock_email:
+        response = client.post(
+            "/api/contact",
+            json={
+                "name": "Spam Bot",
+                "email": "bot@example.com",
+                "subject": "Buy links now",
+                "message": "Automated spam message filled with honeypot value.",
+                "website": "https://spam.example",
+            },
+        )
+
+    assert response.status_code == 201
+    assert response.json()["id"] == 0
+    assert response.json()["email_sent"] is False
+    mock_email.assert_not_called()
+
+    with session_factory() as db:
+        assert db.query(ContactMessage).count() == 0
+
+
+def test_contact_rate_limit_blocks_excess_requests(
+    test_env: tuple[TestClient, sessionmaker[Session]],
+) -> None:
+    client, session_factory = test_env
+    payload = {
+        "name": "Rohan",
+        "email": "rohan@example.com",
+        "subject": "Rate limit test",
+        "message": "Testing sliding window rate limiting for contact API.",
+    }
+
+    with patch.object(main_module, "send_contact_notification", return_value=True) as mock_email:
+        for _ in range(RATE_LIMIT_MAX_REQUESTS):
+            res = client.post(
+                "/api/contact",
+                json=payload,
+                headers={"X-Forwarded-For": "203.0.113.10, 10.0.0.1"},
+            )
+            assert res.status_code == 201
+
+        blocked = client.post(
+            "/api/contact",
+            json=payload,
+            headers={"X-Forwarded-For": "203.0.113.10, 10.0.0.1"},
+        )
+        other_ip = client.post(
+            "/api/contact",
+            json=payload,
+            headers={"X-Forwarded-For": "203.0.113.25"},
+        )
+
+    assert blocked.status_code == 429
+    assert int(blocked.headers["Retry-After"]) >= 1
+    assert other_ip.status_code == 201
+    assert mock_email.call_count == RATE_LIMIT_MAX_REQUESTS + 1
+
+    with session_factory() as db:
+        assert db.query(ContactMessage).count() == RATE_LIMIT_MAX_REQUESTS + 1 
