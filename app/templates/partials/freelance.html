@@ -86,10 +86,10 @@
                             <span>Open project details</span>
                             <span aria-hidden="true">↗</span>
                         </button>
-                        <button class="ff-link" type="button" data-inquiry="Freelance project inquiry">
-                            <span>Start a freelance inquiry</span>
-                            <span aria-hidden="true">→</span>
-                        </button>
+                        <a class="ff-link" href="https://madeoverinfluence.com" target="_blank" rel="noopener noreferrer">
+                            <span>Live website</span>
+                            <span aria-hidden="true">↗</span>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -140,12 +140,15 @@
                 <span class="sr-idx mono tabular">{{ service.index }}</span>
                 <h3 class="sr-title">{{ service.title }}</h3>
                 <p class="sr-body">{{ service.body }}</p>
-                <button class="sr-action" type="button" data-inquiry="{{ service.inquiry_subject }}">
-                    <span>Inquire</span>
-                    <span class="sr-arrow" aria-hidden="true">→</span>
-                </button>
             </div>
             {% endfor %}
+        </div>
+
+        <div class="service-rows-cta reveal">
+            <button class="btn-orange" type="button" data-inquiry="Freelance project inquiry">
+                <span>Start a project inquiry</span>
+                <span class="btn-arrow" aria-hidden="true">→</span>
+            </button>
         </div>
     </div>
 </section>

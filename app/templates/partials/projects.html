@@ -19,7 +19,6 @@
 
         <div class="text-table-head mono" aria-hidden="true">
             <span>Project</span>
-            <span>Category</span>
             <span>Stack</span>
             <span class="align-right">No</span>
         </div>
@@ -38,10 +37,6 @@
                 <div class="ha-card-head">
                     <div class="ha-card-title-group">
                         <h3 class="ha-card-title">{{ project.title }}</h3>
-                        <span class="ha-card-sub">
-                            {% if project.is_freelance %}<i class="orange-dot" aria-hidden="true"></i>{% endif %}
-                            {{ project.label }}
-                        </span>
                     </div>
                     <span class="ha-card-stack mono">{{ project.stack[:3] | join(", ") }}</span>
                     <span class="ha-card-num mono tabular">{{ project.index }}</span>
