@@ -538,6 +538,7 @@
                 email: (fields.email?.value ?? "").trim(),
                 subject: (fields.subject?.value ?? "").trim(),
                 message: (fields.message?.value ?? "").trim(),
+                website: (document.getElementById("contact-website")?.value ?? "").trim(),
             };
 
             let valid = true;
@@ -573,6 +574,11 @@
                         if (field && errors[field]) setError(field, issue.msg);
                     });
                     setFeedback("error", "Please fix the highlighted fields and try again.");
+                    return;
+                }
+
+                if (res.status === 429) {
+                    setFeedback("error", body.detail || "Too many messages sent. Please wait a few minutes and try again.");
                     return;
                 }
 

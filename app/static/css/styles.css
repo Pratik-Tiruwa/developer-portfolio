@@ -1933,6 +1933,13 @@ html.is-text .skills-layout {
 }
 .field input.is-invalid, .field textarea.is-invalid { border-color: var(--danger); }
 .field-error { min-height: 16px; font-size: var(--text-xs); color: var(--danger); }
+.hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
