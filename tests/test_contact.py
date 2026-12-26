@@ -266,4 +266,19 @@ def test_contact_rate_limit_blocks_excess_requests(
     assert mock_email.call_count == RATE_LIMIT_MAX_REQUESTS + 1
 
     with session_factory() as db:
-        assert db.query(ContactMessage).count() == RATE_LIMIT_MAX_REQUESTS + 1 
+        assert db.query(ContactMessage).count() == RATE_LIMIT_MAX_REQUESTS + 1
+
+
+def test_custom_404_html_and_api_json(
+    test_env: tuple[TestClient, sessionmaker[Session]],
+) -> None:
+    client, _ = test_env
+
+    page_res = client.get("/does-not-exist")
+    assert page_res.status_code == 404
+    assert "text/html" in page_res.headers["content-type"]
+    assert "Page not found." in page_res.text
+
+    api_res = client.get("/api/does-not-exist")
+    assert api_res.status_code == 404
+    assert api_res.json() == {"detail": "Not Found"} 
