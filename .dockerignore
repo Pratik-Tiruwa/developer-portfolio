@@ -1,0 +1,13 @@
+.venv
+.git
+.github
+.env
+.vscode
+.idea
+.agents
+.pytest_cache
+__pycache__
+*.py[cod]
+*.db
+tests
+README.md
