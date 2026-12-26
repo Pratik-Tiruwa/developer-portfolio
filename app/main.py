@@ -5,10 +5,11 @@ import logging
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request, status
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import get_settings
 from app.data.portfolio import PORTFOLIO
@@ -34,6 +35,26 @@ app = FastAPI(title=settings.app_name, lifespan=lifespan)
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
+
+
+@app.exception_handler(StarletteHTTPException)
+def http_exception_handler(request: Request, exc: StarletteHTTPException):
+    if exc.status_code == status.HTTP_404_NOT_FOUND and not request.url.path.startswith("/api/"):
+        return templates.TemplateResponse(
+            request=request,
+            name="404.html",
+            status_code=status.HTTP_404_NOT_FOUND,
+            context={
+                "app_name": settings.app_name,
+                "portfolio": PORTFOLIO,
+                "current_year": datetime.now(timezone.utc).year,
+            },
+        )
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail},
+        headers=exc.headers,
+    )
 
 
 @app.get("/", response_class=HTMLResponse)

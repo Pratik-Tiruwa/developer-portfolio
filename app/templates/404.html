@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="not-found-section" aria-labelledby="not-found-heading">
+    <div class="container not-found-inner">
+        <span class="section-kicker mono">Error 404</span>
+        <h1 class="not-found-title" id="not-found-heading">Page not found.</h1>
+        <p class="not-found-copy">
+            The page you requested does not exist or may have moved. Head back to the portfolio to explore projects, skills, or get in touch.
+        </p>
+        <div class="not-found-actions">
+            <a class="btn-orange" href="/">
+                <span>Back to home</span>
+                <span aria-hidden="true">→</span>
+            </a>
+            <a class="btn-link" href="/#projects">
+                <span>View projects</span>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
