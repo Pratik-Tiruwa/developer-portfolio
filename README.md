@@ -2,6 +2,8 @@
 
 Full-stack developer portfolio built with FastAPI, Jinja2, SQLAlchemy 2.0, PostgreSQL (Neon) / SQLite, and Resend. Includes a modular frontend with interactive Three.js WebGL scenes, looping 60fps project modal demos, light/dark/monochrome/text display modes, spam-protected contact API, branded HTML email notifications, custom 404 handling, and Render/Docker deployment configs.
 
+**Live Demo:** https://developer-portfolio-jdue.onrender.com/
+
 ---
 
 ## Key Features
